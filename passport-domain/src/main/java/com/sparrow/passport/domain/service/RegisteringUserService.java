@@ -39,6 +39,8 @@ import com.sparrow.protocol.BusinessException;
 import com.sparrow.protocol.ClientInformation;
 import com.sparrow.protocol.LoginUser;
 import com.sparrow.protocol.constant.magic.Symbol;
+import com.sparrow.protocol.enums.DefaultUserCategory;
+import com.sparrow.support.IpSupport;
 import com.sparrow.support.web.WebConfigReader;
 import com.sparrow.utility.DateTimeUtility;
 import jakarta.inject.Inject;
@@ -62,6 +64,8 @@ public class RegisteringUserService {
     private WebConfigReader webConfigReader;
     @Inject
     private EmailSender emailSender;
+    @Inject
+    private IpSupport ipSupport;
 
     private void success(Long userId, ClientInformation client,
                          DomainRegistry domainRegistry) throws BusinessException {
@@ -106,12 +110,13 @@ public class RegisteringUserService {
         LoginUser loginUser = DefaultLoginUser.create(
                 registeringUserEntity.getUserId(),
                 "",
-                DefaultLoginUser.CATEGORY_REGISTER,
+                DefaultUserCategory.REGISTER.getIdentity(),
                 registeringUserEntity.getUserName(),
                 Symbol.EMPTY,
                 defaultAvatar,
-                client.getDeviceType().getIdentity(),
+                client.getDeviceType(),
                 client.getDeviceId(),
+                this.ipSupport.toLong(client.getIp()),
                 authenticatorConfigReader.getTokenAvailableDays());
         AuthenticationInfo authenticationInfo = new AuthenticationInfo() {
             @Override

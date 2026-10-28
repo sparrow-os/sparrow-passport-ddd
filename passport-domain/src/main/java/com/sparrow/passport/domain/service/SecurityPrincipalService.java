@@ -40,6 +40,7 @@ import com.sparrow.protocol.ClientInformation;
 import com.sparrow.protocol.LoginUser;
 import com.sparrow.protocol.constant.magic.Symbol;
 import com.sparrow.protocol.enums.StatusRecord;
+import com.sparrow.support.IpSupport;
 import com.sparrow.utility.DateTimeUtility;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -54,6 +55,8 @@ public class SecurityPrincipalService {
     private AuthenticatorConfig authenticatorConfig;
     @Inject
     private Authenticator authenticatorService;
+    @Inject
+    private IpSupport ipSupport;
 
     public SecurityPrincipalEntity findByLoginName(String loginName,
                                                    DomainRegistry domainRegistry) throws BusinessException {
@@ -112,8 +115,9 @@ public class SecurityPrincipalService {
                 securityPrincipal.getUserName(),
                 securityPrincipal.getNickName(),
                 securityPrincipal.getAvatar(),
-                client.getDeviceType().getIdentity(),
+                client.getDeviceType(),
                 client.getDeviceId(),
+                this.ipSupport.toLong(client.getIp()),
                 tokenExpireDays
         );
         log.info("security principle login user info {}", this.json.toString(loginUser));

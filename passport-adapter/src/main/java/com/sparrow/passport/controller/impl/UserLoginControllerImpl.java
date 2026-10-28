@@ -28,6 +28,7 @@ import com.sparrow.protocol.constant.Constant;
 import com.sparrow.protocol.constant.SparrowError;
 import com.sparrow.servlet.ServletContainer;
 import com.sparrow.support.CaptchaService;
+import com.sparrow.support.IpSupport;
 import com.sparrow.support.web.HttpContext;
 import com.sparrow.utility.StringUtility;
 
@@ -44,6 +45,8 @@ public class UserLoginControllerImpl implements UserLoginController {
     @Inject
     @Named("userLoginApplicationService")
     private UserLoginService userLoginService;
+    @Inject
+    private IpSupport ipSupport;
 
     private void validateCaptcha(String validateCode, String userValidateCode) throws BusinessException {
         boolean expression = validateCode == null
@@ -76,7 +79,7 @@ public class UserLoginControllerImpl implements UserLoginController {
 
     @Override
     public LoginDTO getVisitorToken(ClientInformation client) throws BusinessException {
-        return this.userLoginService.getVisitor(client.getDeviceId());
+        return this.userLoginService.getVisitor(client);
     }
 
     @Override

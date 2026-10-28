@@ -25,5 +25,5 @@ import com.sparrow.protocol.ClientInformation;
 public interface UserLoginService {
     LoginDTO login(LoginQuery login, ClientInformation client) throws BusinessException;
 
-    LoginDTO getVisitor(String host) throws BusinessException;
+    LoginDTO getVisitor(ClientInformation client) throws BusinessException;
 }

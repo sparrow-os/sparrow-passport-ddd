@@ -73,7 +73,10 @@ public class UserProfileService {
                 loginUser.getUserName(),
                 loginUser.getNickName(),
                 avatarModifyParam.getAvatar(),
-                loginUser.getDeviceType(), loginUser.getHost(), loginUser.getDays());
+                loginUser.getDeviceType(),
+                loginUser.getHost(),
+                loginUser.getIp(),
+                loginUser.getDays());
 
         AuthenticationInfo authenticationInfo = new AuthenticationInfo() {
             @Override

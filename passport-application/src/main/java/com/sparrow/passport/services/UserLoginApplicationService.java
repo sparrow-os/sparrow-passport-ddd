@@ -35,7 +35,8 @@ import com.sparrow.passport.protocol.query.login.LoginQuery;
 import com.sparrow.protocol.BusinessException;
 import com.sparrow.protocol.ClientInformation;
 import com.sparrow.protocol.LoginUser;
-import com.sparrow.protocol.enums.DeviceType;
+import com.sparrow.protocol.enums.DefaultUserCategory;
+import com.sparrow.support.IpSupport;
 import com.sparrow.support.web.WebConfigReader;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -49,6 +50,8 @@ public class UserLoginApplicationService implements UserLoginService {
 
     @Inject
     private Authenticator authenticator;
+    @Inject
+    private IpSupport ipSupport;
 
     @Override
     public LoginDTO login(LoginQuery login, ClientInformation client) throws BusinessException {
@@ -61,7 +64,7 @@ public class UserLoginApplicationService implements UserLoginService {
         return securityPrincipalService.login(securityPrincipal, client, this.domainRegistry);
     }
 
-    public LoginDTO getVisitor(String deviceId) throws BusinessException {
+    public LoginDTO getVisitor(ClientInformation client) throws BusinessException {
         Container container = ApplicationContext.getContainer();
         Long visitorId = this.domainRegistry.getVisitorRepository().getVisitorId();
         WebConfigReader webConfigReader = container.getBean(WebConfigReader.class);
@@ -69,7 +72,15 @@ public class UserLoginApplicationService implements UserLoginService {
         ConfigReader configReader = ApplicationContext.getContainer().getBean(ConfigReader.class);
         String visitorName = configReader.getI18nValue(ConfigKeyLanguage.USER_VISITOR_NAME, "", "Visitor") + ":" + visitorId;
         String avatar = webConfigReader.getDefaultAvatar();
-        LoginUser loginUser = DefaultLoginUser.create(visitorId, "", DefaultLoginUser.CATEGORY_VISITOR, visitorName, visitorName, avatar, DeviceType.PC.getIdentity(), deviceId, authenticatorConfigReader.getTokenAvailableDays());
+        LoginUser loginUser = DefaultLoginUser.create(visitorId, "",
+                DefaultUserCategory.VISITOR.getIdentity(),
+                visitorName,
+                visitorName,
+                avatar,
+                client.getDeviceType(),
+                client.getDeviceId(),
+                this.ipSupport.toLong(client.getIp()),
+                authenticatorConfigReader.getTokenAvailableDays());
         String permission = this.authenticator.login(new AuthenticationInfo() {
             @Override
             public LoginUser getUser() {
